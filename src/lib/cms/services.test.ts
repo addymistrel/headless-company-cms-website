@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CmsRequestError } from '@/lib/errors/cms-request-error';
-import { getServices, toService } from '@/lib/cms/services';
+import { getServicesPage, toService } from '@/lib/cms/services';
 
 const fetchCmsMock = vi.fn();
 
@@ -65,31 +65,43 @@ describe('toService', () => {
   });
 });
 
-describe('getServices', () => {
+describe('getServicesPage', () => {
   beforeEach(() => {
     fetchCmsMock.mockReset();
   });
 
-  it('returns mapped services in the order the CMS returns them', async () => {
-    fetchCmsMock.mockResolvedValue([
-      { id: 'a', title: 'First' },
-      { id: 'b', title: 'Second' },
-    ]);
+  it('requests the slice for the page and returns items with pagination meta', async () => {
+    fetchCmsMock.mockResolvedValue({
+      items: [
+        { id: 'a', title: 'First' },
+        { id: 'b', title: 'Second' },
+      ],
+      total: 22,
+    });
 
-    const services = await getServices();
+    const result = await getServicesPage({ page: 2, pageSize: 10 });
 
-    expect(services.map(({ id }) => id)).toEqual(['a', 'b']);
+    expect(fetchCmsMock).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { start: 10, end: 20 } }),
+    );
+    expect(result.items.map(({ id }) => id)).toEqual(['a', 'b']);
+    expect(result.meta).toEqual({ page: 2, pageSize: 10, total: 22, totalPages: 3 });
   });
 
-  it('returns an empty list when the CMS returns nothing', async () => {
+  it('returns an empty page when the CMS returns nothing', async () => {
     fetchCmsMock.mockResolvedValue(null);
 
-    await expect(getServices()).resolves.toEqual([]);
+    await expect(getServicesPage({ page: 1, pageSize: 10 })).resolves.toEqual({
+      items: [],
+      meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 },
+    });
   });
 
   it('propagates CMS request failures', async () => {
     fetchCmsMock.mockRejectedValue(new CmsRequestError('CMS down'));
 
-    await expect(getServices()).rejects.toBeInstanceOf(CmsRequestError);
+    await expect(getServicesPage({ page: 1, pageSize: 10 })).rejects.toBeInstanceOf(
+      CmsRequestError,
+    );
   });
 });

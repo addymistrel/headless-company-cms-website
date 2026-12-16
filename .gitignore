@@ -45,3 +45,4 @@ next-env.d.ts
 # sanity studio
 /.sanity
 /dist
+/learn-docs

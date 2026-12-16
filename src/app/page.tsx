@@ -1,10 +1,12 @@
-export default function HomePage(): React.JSX.Element {
+import { getSiteSettings } from '@/lib/cms/site-settings';
+
+export default async function HomePage(): Promise<React.JSX.Element> {
+  const { companyName, description } = await getSiteSettings();
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">Company Website</h1>
-      <p className="text-lg opacity-70">
-        Project setup complete. Content is coming from the CMS soon.
-      </p>
-    </main>
+    <section className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 py-24 text-center">
+      <h1 className="text-4xl font-semibold tracking-tight">{companyName}</h1>
+      <p className="text-lg text-muted-foreground">{description}</p>
+    </section>
   );
 }

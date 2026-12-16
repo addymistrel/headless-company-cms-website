@@ -1,24 +1,45 @@
 import './globals.css';
 
 import type { Metadata } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { SiteFooter } from '@/components/layout/site-footer';
+import { SiteHeader } from '@/components/layout/site-header';
+import { getSiteSettings } from '@/lib/cms/site-settings';
 import { AppProviders } from '@/providers/app-providers';
 
-export const metadata: Metadata = {
-  title: 'Company Website',
-  description: 'Company website powered by a headless CMS',
-};
+const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
+const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
 
 interface IRootLayoutProps {
   readonly children: ReactNode;
 }
 
-export default function RootLayout({ children }: IRootLayoutProps): React.JSX.Element {
+export async function generateMetadata(): Promise<Metadata> {
+  const { companyName, description } = await getSiteSettings();
+
+  return {
+    title: { default: companyName, template: `%s | ${companyName}` },
+    description,
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: IRootLayoutProps): Promise<React.JSX.Element> {
+  const settings = await getSiteSettings();
+
   return (
-    <html lang="en">
-      <body className="antialiased">
-        <AppProviders>{children}</AppProviders>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <AppProviders>
+          <div className="flex min-h-dvh flex-col">
+            <SiteHeader settings={settings} />
+            <main className="flex-1">{children}</main>
+            <SiteFooter settings={settings} />
+          </div>
+        </AppProviders>
       </body>
     </html>
   );

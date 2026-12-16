@@ -20,26 +20,29 @@ coming from a **Sanity** headless CMS.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # Next.js app
-cp .env.example .env         # Sanity Studio
-# fill in the Sanity project id in both files
-pnpm dev          # website on http://localhost:3000
-pnpm studio:dev   # Sanity Studio on http://localhost:3333
+cp .env.example .env    # one file for both Next.js and the Sanity CLI
+# fill in the Sanity project id
+pnpm studio:schema-deploy  # push the content models to Sanity
+pnpm seed                  # import sample content
+pnpm dev                   # website on http://localhost:3000
+pnpm studio:dev            # Sanity Studio on http://localhost:3333
 ```
 
 ## Scripts
 
-| Script               | What it does                              |
-| -------------------- | ----------------------------------------- |
-| `pnpm dev`           | Start the Next.js dev server              |
-| `pnpm build`         | Production build                          |
-| `pnpm lint`          | ESLint + Prettier check                   |
-| `pnpm lint:fix`      | Auto-fix lint and formatting issues       |
-| `pnpm typecheck`     | TypeScript type check                     |
-| `pnpm test`          | Run unit tests once                       |
-| `pnpm test:coverage` | Run unit tests with a coverage report     |
-| `pnpm studio:dev`    | Start Sanity Studio locally               |
-| `pnpm studio:deploy` | Deploy Sanity Studio to `*.sanity.studio` |
+| Script                      | What it does                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `pnpm dev`                  | Start the Next.js dev server                                                   |
+| `pnpm build`                | Production build                                                               |
+| `pnpm lint`                 | ESLint + Prettier check                                                        |
+| `pnpm lint:fix`             | Auto-fix lint and formatting issues                                            |
+| `pnpm typecheck`            | TypeScript type check                                                          |
+| `pnpm test`                 | Run unit tests once                                                            |
+| `pnpm test:coverage`        | Run unit tests with a coverage report                                          |
+| `pnpm studio:dev`           | Start Sanity Studio locally                                                    |
+| `pnpm studio:deploy`        | Deploy Sanity Studio to `*.sanity.studio`                                      |
+| `pnpm studio:schema-deploy` | Deploy the content schema to the Sanity dataset                                |
+| `pnpm seed`                 | Import sample content from `seed/content.ndjson` (replaces matching documents) |
 
 ## Git hooks
 
@@ -54,13 +57,22 @@ Allowed commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore
 ## Project structure
 
 ```
+seed/           sample CMS content (NDJSON) for `pnpm seed`
 src/
-  app/          Next.js routes, layouts and route handlers (App Router)
+  app/          Next.js routes, layouts, loading/error/not-found states (App Router)
+  components/
+    feedback/   status messages for loading, error and empty states
+    layout/     header, footer, navigation, theme toggle
+    ui/         shared UI styles
+  hooks/        reusable React hooks
   lib/
-    cms/        Sanity client, GROQ fetch wrapper, image URL builder
+    cms/        Sanity client, GROQ queries, data loaders, image URL builder
     errors/     custom error classes
+    logging/    error logging helper
+    navigation/ site navigation links and helpers
     query/      React Query client factory
-  providers/    app-wide React providers
-  sanity/       CMS content models (schema types) for the Studio
+  providers/    app-wide React providers (theme, React Query)
+  sanity/       CMS content models (schema types) and Studio structure
   test/         test setup
+  types/        shared TypeScript types
 ```

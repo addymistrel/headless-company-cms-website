@@ -1,3 +1,5 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
-export const schemaTypes: SchemaTypeDefinition[] = [];
+import { siteSettingsType } from './site-settings';
+
+export const schemaTypes: SchemaTypeDefinition[] = [siteSettingsType];

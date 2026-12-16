@@ -6,6 +6,7 @@ interface IStatusMessageProps {
   readonly title: string;
   readonly description: string;
   readonly tone?: 'neutral' | 'destructive';
+  readonly headingLevel?: 'h1' | 'h2';
   readonly children?: ReactNode;
 }
 
@@ -19,12 +20,13 @@ export function StatusMessage({
   title,
   description,
   tone = 'neutral',
+  headingLevel: Heading = 'h1',
   children,
 }: IStatusMessageProps): React.JSX.Element {
   return (
     <section className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-24 text-center">
       <Icon className={`size-12 ${ICON_TONE_CLASS[tone]}`} aria-hidden />
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <Heading className="text-2xl font-semibold tracking-tight">{title}</Heading>
       <p className="text-muted-foreground">{description}</p>
       {children}
     </section>

@@ -1,6 +1,7 @@
-import { Settings } from 'lucide-react';
+import { Info, Settings } from 'lucide-react';
 import type { ComponentType } from 'react';
 
+import { ABOUT_PAGE_TYPE } from './schema-types/about-page';
 import { SITE_SETTINGS_TYPE } from './schema-types/site-settings';
 
 export interface ISingleton {
@@ -11,6 +12,7 @@ export interface ISingleton {
 
 export const SINGLETONS: readonly ISingleton[] = [
   { type: SITE_SETTINGS_TYPE, title: 'Site Settings', icon: Settings },
+  { type: ABOUT_PAGE_TYPE, title: 'About Page', icon: Info },
 ];
 
 export const SINGLETON_TYPES: ReadonlySet<string> = new Set(SINGLETONS.map(({ type }) => type));

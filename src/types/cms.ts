@@ -25,3 +25,23 @@ export interface ISiteSettings {
   readonly footerText: string;
   readonly logo: ISanityImage | null;
 }
+
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'INR';
+
+export type PriceUnit = 'project' | 'month' | 'hour';
+
+export interface IServicePrice {
+  readonly amount: number;
+  readonly currency: Currency;
+  readonly unit: PriceUnit;
+}
+
+export interface IService {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly features: readonly string[];
+  readonly price: IServicePrice;
+  readonly image: ISanityImage | null;
+  readonly isHighlighted: boolean;
+}

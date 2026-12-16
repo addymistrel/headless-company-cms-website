@@ -30,19 +30,20 @@ pnpm studio:dev            # Sanity Studio on http://localhost:3333
 
 ## Scripts
 
-| Script                      | What it does                                                                   |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm dev`                  | Start the Next.js dev server                                                   |
-| `pnpm build`                | Production build                                                               |
-| `pnpm lint`                 | ESLint + Prettier check                                                        |
-| `pnpm lint:fix`             | Auto-fix lint and formatting issues                                            |
-| `pnpm typecheck`            | TypeScript type check                                                          |
-| `pnpm test`                 | Run unit tests once                                                            |
-| `pnpm test:coverage`        | Run unit tests with a coverage report                                          |
-| `pnpm studio:dev`           | Start Sanity Studio locally                                                    |
-| `pnpm studio:deploy`        | Deploy Sanity Studio to `*.sanity.studio`                                      |
-| `pnpm studio:schema-deploy` | Deploy the content schema to the Sanity dataset                                |
-| `pnpm seed`                 | Import sample content from `seed/content.ndjson` (replaces matching documents) |
+| Script                      | What it does                                                                            |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Start the Next.js dev server                                                            |
+| `pnpm build`                | Production build                                                                        |
+| `pnpm lint`                 | ESLint + Prettier check                                                                 |
+| `pnpm lint:fix`             | Auto-fix lint and formatting issues                                                     |
+| `pnpm typecheck`            | TypeScript type check                                                                   |
+| `pnpm test`                 | Run unit tests once                                                                     |
+| `pnpm test:coverage`        | Run unit tests with a coverage report                                                   |
+| `pnpm studio:dev`           | Start Sanity Studio locally                                                             |
+| `pnpm studio:deploy`        | Deploy Sanity Studio to `*.sanity.studio`                                               |
+| `pnpm studio:schema-deploy` | Deploy the content schema to the Sanity dataset                                         |
+| `pnpm seed`                 | Import sample content from `seed/content.ndjson`, skipping documents that already exist |
+| `pnpm seed:reset`           | Re-import sample content, overwriting documents with the same id (loses Studio edits)   |
 
 ## Git hooks
 
@@ -63,11 +64,13 @@ src/
   components/
     feedback/   status messages for loading, error and empty states
     layout/     header, footer, navigation, theme toggle
+    services/   service cards, price and feature list
     ui/         shared UI styles
   hooks/        reusable React hooks
   lib/
     cms/        Sanity client, GROQ queries, data loaders, image URL builder
     errors/     custom error classes
+    format/     display formatting helpers (prices)
     logging/    error logging helper
     navigation/ site navigation links and helpers
     query/      React Query client factory

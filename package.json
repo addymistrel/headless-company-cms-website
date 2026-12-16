@@ -17,7 +17,8 @@
     "studio:build": "sanity build",
     "studio:deploy": "sanity deploy",
     "studio:schema-deploy": "sanity schema deploy",
-    "seed": "sanity dataset import seed/content.ndjson --dataset production --replace",
+    "seed": "sanity dataset import seed/content.ndjson --dataset production --missing",
+    "seed:reset": "sanity dataset import seed/content.ndjson --dataset production --replace",
     "prepare": "husky"
   },
   "dependencies": {

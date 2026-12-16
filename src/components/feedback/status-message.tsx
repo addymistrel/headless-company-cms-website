@@ -6,7 +6,7 @@ interface IStatusMessageProps {
   readonly title: string;
   readonly description: string;
   readonly tone?: 'neutral' | 'destructive';
-  readonly headingLevel?: 'h1' | 'h2';
+  readonly headingLevel?: 'h1' | 'h2' | 'h3';
   readonly children?: ReactNode;
 }
 

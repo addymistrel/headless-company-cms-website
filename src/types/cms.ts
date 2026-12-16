@@ -45,3 +45,20 @@ export interface IService {
   readonly image: ISanityImage | null;
   readonly isHighlighted: boolean;
 }
+
+export interface IAboutPage {
+  readonly title: string;
+  readonly intro: string;
+  readonly mission: string;
+  readonly vision: string;
+  readonly teamHeading: string;
+}
+
+export interface ITeamMember {
+  readonly id: string;
+  readonly name: string;
+  readonly designation: string;
+  readonly bio: string;
+  readonly expertise: readonly string[];
+  readonly photo: ISanityImage | null;
+}

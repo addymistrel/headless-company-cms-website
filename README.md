@@ -62,9 +62,11 @@ seed/           sample CMS content (NDJSON) for `pnpm seed`
 src/
   app/          Next.js routes, layouts, loading/error/not-found states (App Router)
   components/
+    about/      mission and vision section
     feedback/   status messages for loading, error and empty states
     layout/     header, footer, navigation, theme toggle
     services/   service cards, price and feature list
+    team/       team grid, member cards and profile
     ui/         shared UI styles
   hooks/        reusable React hooks
   lib/

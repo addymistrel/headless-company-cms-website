@@ -62,3 +62,19 @@ export interface ITeamMember {
   readonly expertise: readonly string[];
   readonly photo: ISanityImage | null;
 }
+
+export interface IBlogAuthor {
+  readonly id: string;
+  readonly name: string;
+  readonly photo: ISanityImage | null;
+}
+
+export interface IBlogPostSummary {
+  readonly id: string;
+  readonly title: string;
+  readonly slug: string;
+  readonly publishedAt: string;
+  readonly excerpt: string;
+  readonly image: ISanityImage | null;
+  readonly author: IBlogAuthor | null;
+}

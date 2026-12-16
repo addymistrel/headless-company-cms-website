@@ -1,7 +1,6 @@
-import { cache } from 'react';
-
-import { fetchCms } from '@/lib/cms/fetch-cms';
-import { SERVICES_QUERY } from '@/lib/cms/queries/services-query';
+import { fetchCmsPage } from '@/lib/cms/fetch-cms-page';
+import { SERVICES_PAGE_QUERY } from '@/lib/cms/queries/services-query';
+import type { IPaginatedResult, IPaginationParams } from '@/lib/pagination/pagination';
 import type { Currency, IService, ISanityImage, PriceUnit } from '@/types/cms';
 
 export interface IServiceResult {
@@ -35,8 +34,8 @@ export function toService(result: IServiceResult): IService {
   };
 }
 
-export const getServices = cache(async (): Promise<IService[]> => {
-  const results = await fetchCms<IServiceResult[] | null>({ query: SERVICES_QUERY });
-
-  return (results ?? []).map(toService);
-});
+export async function getServicesPage(
+  pagination: IPaginationParams,
+): Promise<IPaginatedResult<IService>> {
+  return fetchCmsPage({ query: SERVICES_PAGE_QUERY, pagination, toItem: toService });
+}

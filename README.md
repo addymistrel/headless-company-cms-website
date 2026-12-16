@@ -55,6 +55,18 @@ pnpm studio:dev            # Sanity Studio on http://localhost:3333
 
 Allowed commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`.
 
+## API routes
+
+| Method | Path            | Query parameters                       | Description                          |
+| ------ | --------------- | -------------------------------------- | ------------------------------------ |
+| `GET`  | `/api/posts`    | `page`, `pageSize`, `search` (max 100) | Published blog posts, newest first   |
+| `GET`  | `/api/services` | `page`, `pageSize`                     | Services in the order set in the CMS |
+
+- `page` starts at `1` (default `1`). `pageSize` must be `10`, `20` or `50` (default `10`).
+- `search` matches whole words or word prefixes in the title, preview text and author name; every word must match.
+- Success: `{ data: Item[], meta: { page, pageSize, total, totalPages } }`.
+- Errors: `{ error: { message } }` with `400` for invalid query parameters and `502` when the CMS is unreachable.
+
 ## Project structure
 
 ```
@@ -63,16 +75,20 @@ src/
   app/          Next.js routes, layouts, loading/error/not-found states (App Router)
   components/
     about/      mission and vision section
-    feedback/   status messages for loading, error and empty states
+    blog/       blog list, search box, post cards, empty states
+    feedback/   status messages, skeletons, load errors, paginated results
     layout/     header, footer, navigation, theme toggle
     services/   service cards, price and feature list
     team/       team grid, member cards and profile
-    ui/         shared UI styles
+    ui/         shared UI: page header, pagination, page size select, button styles
   hooks/        reusable React hooks
   lib/
+    api/        API response helpers (server) and typed fetch clients (browser)
+    pagination/ page size options, query parameter parsing, page number helpers
+    search/     converts a search string into CMS search terms
     cms/        Sanity client, GROQ queries, data loaders, image URL builder
     errors/     custom error classes
-    format/     display formatting helpers (prices)
+    format/     display formatting helpers (prices, dates)
     logging/    error logging helper
     navigation/ site navigation links and helpers
     query/      React Query client factory

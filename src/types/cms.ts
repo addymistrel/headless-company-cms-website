@@ -1,3 +1,5 @@
+import type { PortableTextBlock } from 'next-sanity';
+
 export interface ISanityImage {
   readonly _type: 'image';
   readonly asset: {
@@ -77,4 +79,19 @@ export interface IBlogPostSummary {
   readonly excerpt: string;
   readonly image: ISanityImage | null;
   readonly author: IBlogAuthor | null;
+}
+
+export interface IPortableTextImage extends ISanityImage {
+  readonly _key: string;
+}
+
+export type PortableTextContent = readonly (PortableTextBlock | IPortableTextImage)[];
+
+export interface IBlogPostAuthor extends IBlogAuthor {
+  readonly designation: string;
+}
+
+export interface IBlogPost extends Omit<IBlogPostSummary, 'author'> {
+  readonly author: IBlogPostAuthor | null;
+  readonly body: PortableTextContent;
 }

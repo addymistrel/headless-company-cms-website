@@ -1,12 +1,27 @@
+import { cache } from 'react';
+
+import { fetchCms } from '@/lib/cms/fetch-cms';
 import { fetchCmsPage } from '@/lib/cms/fetch-cms-page';
-import { BLOG_POSTS_PAGE_QUERY } from '@/lib/cms/queries/blog-posts-query';
+import {
+  BLOG_POST_QUERY,
+  BLOG_POSTS_PAGE_QUERY,
+  RECENT_BLOG_POST_SLUGS_QUERY,
+} from '@/lib/cms/queries/blog-posts-query';
 import type { IPaginatedResult, IPaginationParams } from '@/lib/pagination/pagination';
 import { toSearchTerms } from '@/lib/search/to-search-terms';
-import type { IBlogAuthor, IBlogPostSummary, ISanityImage } from '@/types/cms';
+import type {
+  IBlogAuthor,
+  IBlogPost,
+  IBlogPostAuthor,
+  IBlogPostSummary,
+  ISanityImage,
+  PortableTextContent,
+} from '@/types/cms';
 
 interface IBlogAuthorResult {
   readonly id: string;
   readonly name?: string | null;
+  readonly designation?: string | null;
   readonly photo?: ISanityImage | null;
 }
 
@@ -56,4 +71,40 @@ export async function getBlogPostsPage({
     params: { terms: toSearchTerms(search) },
     toItem: toBlogPostSummary,
   });
+}
+
+export interface IBlogPostResult extends IBlogPostSummaryResult {
+  readonly body?: PortableTextContent | null;
+}
+
+function toBlogPostAuthor(author?: IBlogAuthorResult | null): IBlogPostAuthor | null {
+  const summary = toBlogAuthor(author);
+
+  return summary ? { ...summary, designation: author?.designation ?? '' } : null;
+}
+
+export function toBlogPost(result: IBlogPostResult): IBlogPost {
+  return {
+    ...toBlogPostSummary(result),
+    author: toBlogPostAuthor(result.author),
+    body: result.body ?? [],
+  };
+}
+
+export const getBlogPost = cache(async (slug: string): Promise<IBlogPost | null> => {
+  const result = await fetchCms<IBlogPostResult | null>({
+    query: BLOG_POST_QUERY,
+    params: { slug },
+  });
+
+  return result ? toBlogPost(result) : null;
+});
+
+export async function getRecentBlogPostSlugs(limit: number): Promise<string[]> {
+  const slugs = await fetchCms<string[] | null>({
+    query: RECENT_BLOG_POST_SLUGS_QUERY,
+    params: { limit },
+  });
+
+  return slugs ?? [];
 }

@@ -5,6 +5,7 @@ import { fetchCmsPage } from '@/lib/cms/fetch-cms-page';
 import {
   BLOG_POST_QUERY,
   BLOG_POSTS_PAGE_QUERY,
+  LATEST_BLOG_POSTS_QUERY,
   RECENT_BLOG_POST_SLUGS_QUERY,
 } from '@/lib/cms/queries/blog-posts-query';
 import type { IPaginatedResult, IPaginationParams } from '@/lib/pagination/pagination';
@@ -107,4 +108,13 @@ export async function getRecentBlogPostSlugs(limit: number): Promise<string[]> {
   });
 
   return slugs ?? [];
+}
+
+export async function getLatestBlogPosts(limit: number): Promise<IBlogPostSummary[]> {
+  const results = await fetchCms<IBlogPostSummaryResult[] | null>({
+    query: LATEST_BLOG_POSTS_QUERY,
+    params: { limit },
+  });
+
+  return (results ?? []).map(toBlogPostSummary);
 }

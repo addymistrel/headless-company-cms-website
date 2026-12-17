@@ -92,11 +92,12 @@ src/
     about/      mission and vision section
     blog/       blog list, search box, post cards, post page, empty states
     feedback/   status messages, skeletons, load errors, paginated results
+    home/       home page banner, featured services and latest posts sections
     layout/     header, footer, navigation, theme toggle
     portable-text/ rich text (Portable Text) rendering for blog posts
     services/   service cards, price and feature list
     team/       team grid, member cards and profile
-    ui/         shared UI: page header, pagination, page size select, button styles
+    ui/         shared UI: page header, pagination, page size select, safe links, button styles
   hooks/        reusable React hooks
   lib/
     api/        API response helpers (server) and typed fetch clients (browser)

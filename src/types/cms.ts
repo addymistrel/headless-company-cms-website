@@ -95,3 +95,18 @@ export interface IBlogPost extends Omit<IBlogPostSummary, 'author'> {
   readonly author: IBlogPostAuthor | null;
   readonly body: PortableTextContent;
 }
+
+export interface ICallToAction {
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface IHomePage {
+  readonly heroTitle: string;
+  readonly heroSubtitle: string;
+  readonly primaryCta: ICallToAction | null;
+  readonly secondaryCta: ICallToAction | null;
+  readonly heroImage: ISanityImage | null;
+  readonly servicesHeading: string;
+  readonly postsHeading: string;
+}

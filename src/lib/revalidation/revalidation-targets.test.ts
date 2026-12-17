@@ -24,9 +24,10 @@ describe('getRevalidationTargets', () => {
     expect(pathsFor('teamMember')).toEqual(['/about', '/team/[id]', '/blog', '/blog/[slug]']);
   });
 
-  it('maps services and the about page', () => {
+  it('maps services, the about page and the home page', () => {
     expect(pathsFor('service')).toEqual(['/services', '/']);
     expect(pathsFor('aboutPage')).toEqual(['/about']);
+    expect(pathsFor('homePage')).toEqual(['/']);
   });
 
   it('ignores unknown document types', () => {

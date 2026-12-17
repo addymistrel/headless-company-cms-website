@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getBlogPost,
   getBlogPostsPage,
+  getLatestBlogPosts,
   getRecentBlogPostSlugs,
   toBlogPost,
   toBlogPostSummary,
@@ -172,5 +173,26 @@ describe('getRecentBlogPostSlugs', () => {
     fetchCmsMock.mockResolvedValue(null);
 
     await expect(getRecentBlogPostSlugs(50)).resolves.toEqual([]);
+  });
+});
+
+describe('getLatestBlogPosts', () => {
+  beforeEach(() => {
+    fetchCmsMock.mockReset();
+  });
+
+  it('asks the CMS for only the newest posts', async () => {
+    fetchCmsMock.mockResolvedValue([BASE_RESULT]);
+
+    const posts = await getLatestBlogPosts(3);
+
+    expect(posts.map(({ id }) => id)).toEqual(['post-a']);
+    expect(fetchCmsMock).toHaveBeenCalledWith(expect.objectContaining({ params: { limit: 3 } }));
+  });
+
+  it('returns an empty list when the CMS returns nothing', async () => {
+    fetchCmsMock.mockResolvedValue(null);
+
+    await expect(getLatestBlogPosts(3)).resolves.toEqual([]);
   });
 });

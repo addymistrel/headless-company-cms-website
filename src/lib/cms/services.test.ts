@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CmsRequestError } from '@/lib/errors/cms-request-error';
-import { getServicesPage, toService } from '@/lib/cms/services';
+import { getFeaturedServices, getServicesPage, toService } from '@/lib/cms/services';
 
 const fetchCmsMock = vi.fn();
 
@@ -103,5 +103,44 @@ describe('getServicesPage', () => {
     await expect(getServicesPage({ page: 1, pageSize: 10 })).rejects.toBeInstanceOf(
       CmsRequestError,
     );
+  });
+});
+
+describe('getFeaturedServices', () => {
+  beforeEach(() => {
+    fetchCmsMock.mockReset();
+  });
+
+  const service = (id: string, isHighlighted = true) => ({ id, title: id, isHighlighted });
+
+  it('returns every highlighted service up to the limit when there are enough', async () => {
+    fetchCmsMock.mockResolvedValue({
+      highlighted: [service('a'), service('b'), service('c'), service('d')],
+      others: [service('x', false)],
+    });
+
+    const services = await getFeaturedServices({ minimum: 3, limit: 6 });
+
+    expect(services.map(({ id }) => id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(fetchCmsMock).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { minimum: 3, limit: 6 } }),
+    );
+  });
+
+  it('tops up with other services so at least the minimum is shown', async () => {
+    fetchCmsMock.mockResolvedValue({
+      highlighted: [service('a')],
+      others: [service('x', false), service('y', false), service('z', false)],
+    });
+
+    const services = await getFeaturedServices({ minimum: 3, limit: 6 });
+
+    expect(services.map(({ id }) => id)).toEqual(['a', 'x', 'y']);
+  });
+
+  it('returns an empty list when the CMS has no services', async () => {
+    fetchCmsMock.mockResolvedValue(null);
+
+    await expect(getFeaturedServices({ minimum: 3, limit: 6 })).resolves.toEqual([]);
   });
 });

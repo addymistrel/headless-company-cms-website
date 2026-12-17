@@ -57,3 +57,21 @@ export const RECENT_BLOG_POST_SLUGS_QUERY = defineQuery(`
     && publishedAt <= now()
   ] | order(publishedAt desc) [0...$limit].slug.current
 `);
+
+export const LATEST_BLOG_POSTS_QUERY = defineQuery(`
+  *[
+    _type == "blogPost"
+    && defined(title)
+    && defined(slug.current)
+    && defined(publishedAt)
+    && publishedAt <= now()
+  ] | order(publishedAt desc) [0...$limit] {
+    "id": _id,
+    title,
+    "slug": slug.current,
+    publishedAt,
+    excerpt,
+    "image": mainImage,
+    "author": author->{ "id": _id, name, photo }
+  }
+`);

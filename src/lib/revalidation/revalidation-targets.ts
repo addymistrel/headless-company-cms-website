@@ -13,6 +13,7 @@ const BLOG_POSTS: IRevalidationTarget = { path: '/blog/[slug]', type: 'page' };
 
 const TARGETS_BY_TYPE: Readonly<Record<string, readonly IRevalidationTarget[]>> = {
   siteSettings: [{ path: '/', type: 'layout' }],
+  homePage: [HOME],
   aboutPage: [{ path: '/about' }],
   service: [{ path: '/services' }, HOME],
   teamMember: [{ path: '/about' }, { path: '/team/[id]', type: 'page' }, BLOG_LIST, BLOG_POSTS],

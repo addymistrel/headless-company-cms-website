@@ -3,19 +3,22 @@ import type { ReactNode } from 'react';
 
 import { getHrefKind } from '@/lib/navigation/safe-href';
 
-interface IPortableTextLinkProps {
+interface ISmartLinkProps {
   readonly href: string;
+  readonly className?: string;
   readonly children: ReactNode;
 }
 
-const LINK_CLASS = 'font-medium text-primary underline underline-offset-4';
-
-export function PortableTextLink({ href, children }: IPortableTextLinkProps): React.JSX.Element {
+export function SmartLink({
+  href,
+  className,
+  children,
+}: ISmartLinkProps): React.JSX.Element | null {
   const kind = getHrefKind(href);
 
   if (kind === 'internal') {
     return (
-      <Link href={href} className={LINK_CLASS}>
+      <Link href={href} className={className}>
         {children}
       </Link>
     );
@@ -23,7 +26,7 @@ export function PortableTextLink({ href, children }: IPortableTextLinkProps): Re
 
   if (kind === 'external') {
     return (
-      <a href={href} className={LINK_CLASS} target="_blank" rel="noopener noreferrer">
+      <a href={href} className={className} target="_blank" rel="noopener noreferrer">
         {children}
       </a>
     );

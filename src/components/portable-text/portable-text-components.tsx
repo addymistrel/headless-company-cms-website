@@ -1,7 +1,7 @@
 import type { PortableTextComponents } from 'next-sanity';
 
 import { PortableTextImage } from '@/components/portable-text/portable-text-image';
-import { PortableTextLink } from '@/components/portable-text/portable-text-link';
+import { SmartLink } from '@/components/ui/smart-link';
 
 interface ILinkMark {
   readonly href?: string;
@@ -27,9 +27,12 @@ export const PORTABLE_TEXT_COMPONENTS: PortableTextComponents = {
       <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">{children}</code>
     ),
     link: ({ children, value }) => (
-      <PortableTextLink href={(value as ILinkMark | undefined)?.href ?? ''}>
+      <SmartLink
+        href={(value as ILinkMark | undefined)?.href ?? ''}
+        className="font-medium text-primary underline underline-offset-4"
+      >
         {children}
-      </PortableTextLink>
+      </SmartLink>
     ),
   },
   types: {

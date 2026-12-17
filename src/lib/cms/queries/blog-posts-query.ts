@@ -28,3 +28,32 @@ export const BLOG_POSTS_PAGE_QUERY = defineQuery(`
     ])
   }
 `);
+
+export const BLOG_POST_QUERY = defineQuery(`
+  *[
+    _type == "blogPost"
+    && slug.current == $slug
+    && defined(title)
+    && defined(publishedAt)
+    && publishedAt <= now()
+  ][0] {
+    "id": _id,
+    title,
+    "slug": slug.current,
+    publishedAt,
+    excerpt,
+    "image": mainImage,
+    "author": author->{ "id": _id, name, designation, photo },
+    body
+  }
+`);
+
+export const RECENT_BLOG_POST_SLUGS_QUERY = defineQuery(`
+  *[
+    _type == "blogPost"
+    && defined(title)
+    && defined(slug.current)
+    && defined(publishedAt)
+    && publishedAt <= now()
+  ] | order(publishedAt desc) [0...$limit].slug.current
+`);

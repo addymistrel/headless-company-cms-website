@@ -57,15 +57,30 @@ Allowed commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore
 
 ## API routes
 
-| Method | Path            | Query parameters                       | Description                          |
-| ------ | --------------- | -------------------------------------- | ------------------------------------ |
-| `GET`  | `/api/posts`    | `page`, `pageSize`, `search` (max 100) | Published blog posts, newest first   |
-| `GET`  | `/api/services` | `page`, `pageSize`                     | Services in the order set in the CMS |
+| Method | Path                 | Query parameters                       | Description                                               |
+| ------ | -------------------- | -------------------------------------- | --------------------------------------------------------- |
+| `GET`  | `/api/posts`         | `page`, `pageSize`, `search` (max 100) | Published blog posts, newest first                        |
+| `GET`  | `/api/services`      | `page`, `pageSize`                     | Services in the order set in the CMS                      |
+| `POST` | `/api/revalidations` | — (signed Sanity webhook body)         | Refreshes the static pages affected by a published change |
 
 - `page` starts at `1` (default `1`). `pageSize` must be `10`, `20` or `50` (default `10`).
 - `search` matches whole words or word prefixes in the title, preview text and author name; every word must match.
 - Success: `{ data: Item[], meta: { page, pageSize, total, totalPages } }`.
 - Errors: `{ error: { message } }` with `400` for invalid query parameters and `502` when the CMS is unreachable.
+
+## Content updates (on-demand revalidation)
+
+Pages are static. `/blog` and `/blog/[slug]` also refresh every 60 seconds (ISR). To update every affected page as soon as an editor publishes, create a Sanity webhook (Sanity Manage → API → Webhooks):
+
+| Setting     | Value                                     |
+| ----------- | ----------------------------------------- |
+| URL         | `https://<your-domain>/api/revalidations` |
+| Trigger on  | Create, Update, Delete                    |
+| Projection  | `{ _type }`                               |
+| HTTP method | `POST`                                    |
+| Secret      | the value of `SANITY_REVALIDATE_SECRET`   |
+
+Requests without a valid signature are rejected with `401`.
 
 ## Project structure
 
@@ -75,20 +90,22 @@ src/
   app/          Next.js routes, layouts, loading/error/not-found states (App Router)
   components/
     about/      mission and vision section
-    blog/       blog list, search box, post cards, empty states
+    blog/       blog list, search box, post cards, post page, empty states
     feedback/   status messages, skeletons, load errors, paginated results
     layout/     header, footer, navigation, theme toggle
+    portable-text/ rich text (Portable Text) rendering for blog posts
     services/   service cards, price and feature list
     team/       team grid, member cards and profile
     ui/         shared UI: page header, pagination, page size select, button styles
   hooks/        reusable React hooks
   lib/
     api/        API response helpers (server) and typed fetch clients (browser)
+    revalidation/ which pages to refresh for each content type
     pagination/ page size options, query parameter parsing, page number helpers
     search/     converts a search string into CMS search terms
     cms/        Sanity client, GROQ queries, data loaders, image URL builder
     errors/     custom error classes
-    format/     display formatting helpers (prices, dates)
+    format/     display formatting helpers (prices, dates, reading time)
     logging/    error logging helper
     navigation/ site navigation links and helpers
     query/      React Query client factory

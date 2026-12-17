@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getBlogPostsPage, toBlogPostSummary } from '@/lib/cms/blog-posts';
+import {
+  getBlogPost,
+  getBlogPostsPage,
+  getRecentBlogPostSlugs,
+  toBlogPost,
+  toBlogPostSummary,
+} from '@/lib/cms/blog-posts';
 import { CmsRequestError } from '@/lib/errors/cms-request-error';
 
 const fetchCmsMock = vi.fn();
@@ -101,5 +107,70 @@ describe('getBlogPostsPage', () => {
     await expect(getBlogPostsPage({ page: 1, pageSize: 10 })).rejects.toBeInstanceOf(
       CmsRequestError,
     );
+  });
+});
+
+describe('toBlogPost', () => {
+  it('adds the body and the author designation', () => {
+    const body = [{ _type: 'block', _key: 'b1', children: [] }] as never;
+    const post = toBlogPost({
+      ...BASE_RESULT,
+      body,
+      author: { id: 'team-alex', name: 'Alex', designation: 'Founder' },
+    });
+
+    expect(post.body).toBe(body);
+    expect(post.author).toEqual({
+      id: 'team-alex',
+      name: 'Alex',
+      designation: 'Founder',
+      photo: null,
+    });
+  });
+
+  it('defaults a missing body to an empty list', () => {
+    expect(toBlogPost(BASE_RESULT).body).toEqual([]);
+  });
+});
+
+describe('getBlogPost', () => {
+  beforeEach(() => {
+    fetchCmsMock.mockReset();
+  });
+
+  it('queries one post by slug', async () => {
+    fetchCmsMock.mockResolvedValue(BASE_RESULT);
+
+    const post = await getBlogPost('post-a');
+
+    expect(post?.title).toBe('Post A');
+    expect(fetchCmsMock).toHaveBeenCalledWith(
+      expect.objectContaining({ params: { slug: 'post-a' } }),
+    );
+  });
+
+  it('returns null when no published post has the slug', async () => {
+    fetchCmsMock.mockResolvedValue(null);
+
+    await expect(getBlogPost('missing')).resolves.toBeNull();
+  });
+});
+
+describe('getRecentBlogPostSlugs', () => {
+  beforeEach(() => {
+    fetchCmsMock.mockReset();
+  });
+
+  it('asks the CMS for at most the given number of slugs', async () => {
+    fetchCmsMock.mockResolvedValue(['a', 'b']);
+
+    await expect(getRecentBlogPostSlugs(50)).resolves.toEqual(['a', 'b']);
+    expect(fetchCmsMock).toHaveBeenCalledWith(expect.objectContaining({ params: { limit: 50 } }));
+  });
+
+  it('returns an empty list when the CMS returns nothing', async () => {
+    fetchCmsMock.mockResolvedValue(null);
+
+    await expect(getRecentBlogPostSlugs(50)).resolves.toEqual([]);
   });
 });

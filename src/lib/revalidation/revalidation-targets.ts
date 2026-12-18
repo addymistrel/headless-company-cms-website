@@ -15,6 +15,7 @@ const TARGETS_BY_TYPE: Readonly<Record<string, readonly IRevalidationTarget[]>> 
   siteSettings: [{ path: '/', type: 'layout' }],
   homePage: [HOME],
   aboutPage: [{ path: '/about' }],
+  contactPage: [{ path: '/contact' }],
   service: [{ path: '/services' }, HOME],
   teamMember: [{ path: '/about' }, { path: '/team/[id]', type: 'page' }, BLOG_LIST, BLOG_POSTS],
   blogPost: [BLOG_LIST, BLOG_POSTS, HOME],

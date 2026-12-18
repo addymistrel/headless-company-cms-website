@@ -2,6 +2,7 @@ import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 
 import { schemaTypes } from './src/sanity/schema-types';
+import { CONTACT_MESSAGE_TYPE } from './src/sanity/schema-types/contact-message';
 import { SINGLETON_ALLOWED_ACTIONS, SINGLETON_TYPES } from './src/sanity/singletons';
 import { structure } from './src/sanity/structure';
 
@@ -14,7 +15,9 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     templates: (templates) =>
-      templates.filter(({ schemaType }) => !SINGLETON_TYPES.has(schemaType)),
+      templates.filter(
+        ({ schemaType }) => !SINGLETON_TYPES.has(schemaType) && schemaType !== CONTACT_MESSAGE_TYPE,
+      ),
   },
   document: {
     actions: (actions, { schemaType }) =>

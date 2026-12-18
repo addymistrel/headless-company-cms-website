@@ -3,13 +3,15 @@ import { ApiRequestError } from '@/lib/errors/api-request-error';
 
 const NETWORK_ERROR_STATUS = 0;
 
-async function readErrorMessage(response: Response): Promise<string> {
+async function toApiRequestError(response: Response): Promise<ApiRequestError> {
   try {
     const body = (await response.json()) as Partial<IApiError>;
 
-    return body.error?.message ?? response.statusText;
+    return new ApiRequestError(body.error?.message ?? response.statusText, response.status, {
+      fields: body.error?.fields,
+    });
   } catch {
-    return response.statusText || 'Request failed';
+    return new ApiRequestError(response.statusText || 'Request failed', response.status);
   }
 }
 
@@ -32,7 +34,7 @@ export async function fetchJson<TResult>(url: string, init?: RequestInit): Promi
   }
 
   if (!response.ok) {
-    throw new ApiRequestError(await readErrorMessage(response), response.status);
+    throw await toApiRequestError(response);
   }
 
   return (await response.json()) as TResult;

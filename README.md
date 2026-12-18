@@ -21,7 +21,7 @@ coming from a **Sanity** headless CMS.
 ```bash
 pnpm install
 cp .env.example .env    # one file for both Next.js and the Sanity CLI
-# fill in the Sanity project id
+# fill in the Sanity project id and SANITY_API_WRITE_TOKEN (see "Contact form" below)
 pnpm studio:schema-deploy  # push the content models to Sanity
 pnpm seed                  # import sample content
 pnpm dev                   # website on http://localhost:3000
@@ -57,16 +57,28 @@ Allowed commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore
 
 ## API routes
 
-| Method | Path                 | Query parameters                       | Description                                               |
-| ------ | -------------------- | -------------------------------------- | --------------------------------------------------------- |
-| `GET`  | `/api/posts`         | `page`, `pageSize`, `search` (max 100) | Published blog posts, newest first                        |
-| `GET`  | `/api/services`      | `page`, `pageSize`                     | Services in the order set in the CMS                      |
-| `POST` | `/api/revalidations` | — (signed Sanity webhook body)         | Refreshes the static pages affected by a published change |
+| Method | Path                    | Query parameters / body                | Description                                               |
+| ------ | ----------------------- | -------------------------------------- | --------------------------------------------------------- |
+| `GET`  | `/api/posts`            | `page`, `pageSize`, `search` (max 100) | Published blog posts, newest first                        |
+| `GET`  | `/api/services`         | `page`, `pageSize`                     | Services in the order set in the CMS                      |
+| `POST` | `/api/contact-messages` | JSON `{ name, email, message }`        | Stores a contact form message in the CMS                  |
+| `POST` | `/api/revalidations`    | — (signed Sanity webhook body)         | Refreshes the static pages affected by a published change |
 
 - `page` starts at `1` (default `1`). `pageSize` must be `10`, `20` or `50` (default `10`).
 - `search` matches whole words or word prefixes in the title, preview text and author name; every word must match.
 - Success: `{ data: Item[], meta: { page, pageSize, total, totalPages } }`.
 - Errors: `{ error: { message } }` with `400` for invalid query parameters and `502` when the CMS is unreachable.
+- `POST /api/contact-messages` returns `201 { data: { id, submittedAt } }`. It answers `415` when the body is not JSON, `413` over 10 KB, `400` for malformed JSON, `422 { error: { message, fields } }` for invalid fields, `429` (with `Retry-After`) after 5 messages from one IP in 10 minutes and `502` when the CMS rejects the write.
+
+## Contact form
+
+Messages are saved as **Contact Message** documents, so they appear in Studio under "Contact Message" with a New / Read / Replied status. Saving needs a server-only token with write access:
+
+1. Sanity Manage → your project → API → Tokens → **Add API token**.
+2. Name it `website-contact-form`, choose the **Editor** permission and copy the token.
+3. Put it in `.env` as `SANITY_API_WRITE_TOKEN=<token>` (and in the hosting provider's environment variables). Never prefix it with `NEXT_PUBLIC_`.
+
+Without the token the API answers `500 The contact form is not configured`. A hidden honeypot field silently drops bot submissions. The rate limit is kept in memory per server instance.
 
 ## Content updates (on-demand revalidation)
 
@@ -91,6 +103,7 @@ src/
   components/
     about/      mission and vision section
     blog/       blog list, search box, post cards, post page, empty states
+    contact/    contact form, form fields, submit states and contact details
     feedback/   status messages, skeletons, load errors, paginated results
     home/       home page banner, featured services and latest posts sections
     layout/     header, footer, navigation, theme toggle
@@ -100,7 +113,9 @@ src/
     ui/         shared UI: page header, pagination, page size select, safe links, button styles
   hooks/        reusable React hooks
   lib/
-    api/        API response helpers (server) and typed fetch clients (browser)
+    api/        API response helpers, JSON body reader, client IP (server) and typed fetch clients (browser)
+    contact/    contact message validation shared by the form and the API
+    rate-limit/ in-memory sliding-window rate limiter
     revalidation/ which pages to refresh for each content type
     pagination/ page size options, query parameter parsing, page number helpers
     search/     converts a search string into CMS search terms

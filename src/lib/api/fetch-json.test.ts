@@ -33,6 +33,20 @@ describe('fetchJson', () => {
     expect(error).toMatchObject({ message: 'Failed to load blog posts', status: 502 });
   });
 
+  it('exposes field errors from a validation error response', async () => {
+    mockFetch(async () =>
+      Response.json(
+        { error: { message: 'Please fix the highlighted fields', fields: { email: 'Invalid' } } },
+        { status: 422 },
+      ),
+    );
+
+    await expect(fetchJson('/api/contact-messages')).rejects.toMatchObject({
+      status: 422,
+      fields: { email: 'Invalid' },
+    });
+  });
+
   it('falls back to the status text when the error body is not JSON', async () => {
     mockFetch(async () => new Response('oops', { status: 500, statusText: 'Server Error' }));
 

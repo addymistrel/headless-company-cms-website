@@ -28,6 +28,7 @@ describe('getRevalidationTargets', () => {
     expect(pathsFor('service')).toEqual(['/services', '/']);
     expect(pathsFor('aboutPage')).toEqual(['/about']);
     expect(pathsFor('homePage')).toEqual(['/']);
+    expect(pathsFor('contactPage')).toEqual(['/contact']);
   });
 
   it('ignores unknown document types', () => {

@@ -110,3 +110,18 @@ export interface IHomePage {
   readonly servicesHeading: string;
   readonly postsHeading: string;
 }
+
+export interface IContactPage {
+  readonly title: string;
+  readonly intro: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly address: string;
+  readonly formHeading: string;
+  readonly successMessage: string;
+}
+
+export interface IContactMessageReceipt {
+  readonly id: string;
+  readonly submittedAt: string;
+}

@@ -2,6 +2,8 @@ import type { SchemaTypeDefinition } from 'sanity';
 
 import { aboutPageType } from './about-page';
 import { blogPostType } from './blog-post';
+import { contactMessageType } from './contact-message';
+import { contactPageType } from './contact-page';
 import { homePageType } from './home-page';
 import { serviceType } from './service';
 import { siteSettingsType } from './site-settings';
@@ -14,4 +16,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   serviceType,
   teamMemberType,
   blogPostType,
+  contactPageType,
+  contactMessageType,
 ];

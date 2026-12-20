@@ -10,6 +10,7 @@ export interface IRevalidationPayload {
 const HOME: IRevalidationTarget = { path: '/' };
 const BLOG_LIST: IRevalidationTarget = { path: '/blog' };
 const BLOG_POSTS: IRevalidationTarget = { path: '/blog/[slug]', type: 'page' };
+const SITEMAP: IRevalidationTarget = { path: '/sitemap.xml' };
 
 const TARGETS_BY_TYPE: Readonly<Record<string, readonly IRevalidationTarget[]>> = {
   siteSettings: [{ path: '/', type: 'layout' }],
@@ -17,8 +18,14 @@ const TARGETS_BY_TYPE: Readonly<Record<string, readonly IRevalidationTarget[]>> 
   aboutPage: [{ path: '/about' }],
   contactPage: [{ path: '/contact' }],
   service: [{ path: '/services' }, HOME],
-  teamMember: [{ path: '/about' }, { path: '/team/[id]', type: 'page' }, BLOG_LIST, BLOG_POSTS],
-  blogPost: [BLOG_LIST, BLOG_POSTS, HOME],
+  teamMember: [
+    { path: '/about' },
+    { path: '/team/[id]', type: 'page' },
+    BLOG_LIST,
+    BLOG_POSTS,
+    SITEMAP,
+  ],
+  blogPost: [BLOG_LIST, BLOG_POSTS, HOME, SITEMAP],
 };
 
 export function getRevalidationTargets({

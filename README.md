@@ -3,6 +3,26 @@
 A company website built with **Next.js 16 (App Router)** and **Tailwind CSS v4**, with every page's content
 coming from a **Sanity** headless CMS.
 
+|               | URL                                   |
+| ------------- | ------------------------------------- |
+| Website       | `https://<your-project>.vercel.app`   |
+| Sanity Studio | `https://<your-studio>.sanity.studio` |
+
+## Features
+
+| Page                      | Rendering                                      | Content from the CMS                                                                    |
+| ------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `/` Home                  | SSG                                            | banner title, subtitle, buttons, image; at least 3 highlighted services; latest 3 posts |
+| `/about` About            | SSG                                            | mission, vision, team (name, photo, designation, bio)                                   |
+| `/team/[id]` Team profile | SSG                                            | one team member                                                                         |
+| `/services` Services      | SSG + React Query pagination                   | title, description, pricing, image                                                      |
+| `/blog` Blog              | ISR (60 s) + React Query search and pagination | title, author, date, preview                                                            |
+| `/blog/[slug]` Blog post  | ISR (60 s)                                     | full post with rich text                                                                |
+| `/contact` Contact        | SSG + React Query mutation                     | page text and details; submissions saved as Contact Messages                            |
+
+Also: dark mode, server-side blog search with debounce, pagination (10 / 20 / 50), loading, empty and error states,
+`sitemap.xml`, `robots.txt` and on-demand revalidation via a Sanity webhook.
+
 ## Tech stack
 
 | Concern         | Choice                                                                        |
@@ -70,6 +90,33 @@ Allowed commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore
 - Errors: `{ error: { message } }` with `400` for invalid query parameters and `502` when the CMS is unreachable.
 - `POST /api/contact-messages` returns `201 { data: { id, submittedAt } }`. It answers `415` when the body is not JSON, `413` over 10 KB, `400` for malformed JSON, `422 { error: { message, fields } }` for invalid fields, `429` (with `Retry-After`) after 5 messages from one IP in 10 minutes and `502` when the CMS rejects the write.
 
+## Environment variables
+
+| Variable                         | Where                 | Purpose                                                                                                  |
+| -------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`  | website               | Sanity project id                                                                                        |
+| `NEXT_PUBLIC_SANITY_DATASET`     | website               | dataset name (`production`)                                                                              |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | website               | Sanity API date (`2026-12-01`)                                                                           |
+| `NEXT_PUBLIC_SITE_URL`           | website               | public URL used in the sitemap, robots and link previews; on Vercel it defaults to the production domain |
+| `SANITY_REVALIDATE_SECRET`       | website (server only) | verifies the Sanity webhook signature                                                                    |
+| `SANITY_API_WRITE_TOKEN`         | website (server only) | lets `POST /api/contact-messages` create documents                                                       |
+| `SANITY_STUDIO_PROJECT_ID`       | Studio / CLI          | Sanity project id for Studio and `sanity` commands                                                       |
+| `SANITY_STUDIO_DATASET`          | Studio / CLI          | dataset for Studio and `sanity` commands                                                                 |
+
+## Deployment
+
+**Website (Vercel):** import the GitHub repository in Vercel (framework preset Next.js, install `pnpm install`,
+build `pnpm build`), add the website variables above for Production and Preview, and deploy. Preview deployments send
+`Disallow: /` in `robots.txt` so they are not indexed.
+
+**Studio (Sanity):** run `pnpm studio:deploy` and choose a hostname; Studio is served at `https://<hostname>.sanity.studio`.
+
+**After the first deploy:**
+
+1. Sanity Manage → API → CORS origins: add the Vercel URL (no credentials needed).
+2. Create the revalidation webhook described in "Content updates" with the Vercel URL.
+3. Set `NEXT_PUBLIC_SITE_URL` if you use a custom domain, then redeploy.
+
 ## Contact form
 
 Messages are saved as **Contact Message** documents, so they appear in Studio under "Contact Message" with a New / Read / Replied status. Saving needs a server-only token with write access:
@@ -116,6 +163,7 @@ src/
     api/        API response helpers, JSON body reader, client IP (server) and typed fetch clients (browser)
     contact/    contact message validation shared by the form and the API
     rate-limit/ in-memory sliding-window rate limiter
+    seo/        site URL helpers for the sitemap, robots and link previews
     revalidation/ which pages to refresh for each content type
     pagination/ page size options, query parameter parsing, page number helpers
     search/     converts a search string into CMS search terms

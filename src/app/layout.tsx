@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { getSiteSettings } from '@/lib/cms/site-settings';
+import { getSiteUrl } from '@/lib/seo/site-url';
 import { AppProviders } from '@/providers/app-providers';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
@@ -20,8 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const { companyName, description } = await getSiteSettings();
 
   return {
+    metadataBase: new URL(getSiteUrl()),
     title: { default: companyName, template: `%s | ${companyName}` },
     description,
+    openGraph: { siteName: companyName, type: 'website' },
   };
 }
 

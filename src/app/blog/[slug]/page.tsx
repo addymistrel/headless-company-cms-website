@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation';
 import { BlogPostArticle } from '@/components/blog/blog-post-article';
 import { getBlogPost, getRecentBlogPostSlugs } from '@/lib/cms/blog-posts';
 import { urlForImage } from '@/lib/cms/image-url';
+import { getSiteSettings } from '@/lib/cms/site-settings';
+import { getBlogPostHref } from '@/lib/navigation/blog-post-href';
+import type { ISanityImage } from '@/types/cms';
 
 export const revalidate = 60;
 
@@ -21,33 +24,45 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return slugs.map((slug) => ({ slug }));
 }
 
+type OpenGraphImages = NonNullable<Metadata['openGraph']>['images'];
+
+function toOpenGraphImages(image: ISanityImage | null): OpenGraphImages {
+  if (!image) {
+    return undefined;
+  }
+
+  return [
+    {
+      url: urlForImage(image).width(OPEN_GRAPH_WIDTH_PX).height(OPEN_GRAPH_HEIGHT_PX).url(),
+      width: OPEN_GRAPH_WIDTH_PX,
+      height: OPEN_GRAPH_HEIGHT_PX,
+      alt: image.alt ?? '',
+    },
+  ];
+}
+
 export async function generateMetadata({ params }: IBlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getBlogPost(slug);
+  const [post, { companyName }] = await Promise.all([getBlogPost(slug), getSiteSettings()]);
 
   if (!post) {
     return { title: 'Post not found' };
   }
 
-  const images = post.image
-    ? [
-        {
-          url: urlForImage(post.image)
-            .width(OPEN_GRAPH_WIDTH_PX)
-            .height(OPEN_GRAPH_HEIGHT_PX)
-            .url(),
-          width: OPEN_GRAPH_WIDTH_PX,
-          height: OPEN_GRAPH_HEIGHT_PX,
-          alt: post.image.alt ?? '',
-        },
-      ]
-    : undefined;
+  const path = getBlogPostHref(post.slug);
 
   return {
     title: post.title,
     description: post.excerpt,
     authors: post.author ? [{ name: post.author.name }] : undefined,
-    openGraph: { type: 'article', publishedTime: post.publishedAt, images },
+    alternates: { canonical: path },
+    openGraph: {
+      type: 'article',
+      url: path,
+      siteName: companyName,
+      publishedTime: post.publishedAt,
+      images: toOpenGraphImages(post.image),
+    },
   };
 }
 

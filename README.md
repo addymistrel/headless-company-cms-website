@@ -3,10 +3,10 @@
 A company website built with **Next.js 16 (App Router)** and **Tailwind CSS v4**, with every page's content
 coming from a **Sanity** headless CMS.
 
-|               | URL                                   |
-| ------------- | ------------------------------------- |
-| Website       | `https://<your-project>.vercel.app`   |
-| Sanity Studio | `https://<your-studio>.sanity.studio` |
+|               | URL                                             |
+| ------------- | ----------------------------------------------- |
+| Website       | https://headless-company-cms-website.vercel.app |
+| Sanity Studio | https://aditya-labs.sanity.studio               |
 
 ## Features
 
@@ -131,13 +131,13 @@ Without the token the API answers `500 The contact form is not configured`. A hi
 
 Pages are static. `/blog` and `/blog/[slug]` also refresh every 60 seconds (ISR). To update every affected page as soon as an editor publishes, create a Sanity webhook (Sanity Manage → API → Webhooks):
 
-| Setting     | Value                                     |
-| ----------- | ----------------------------------------- |
-| URL         | `https://<your-domain>/api/revalidations` |
-| Trigger on  | Create, Update, Delete                    |
-| Projection  | `{ _type }`                               |
-| HTTP method | `POST`                                    |
-| Secret      | the value of `SANITY_REVALIDATE_SECRET`   |
+| Setting     | Value                                                               |
+| ----------- | ------------------------------------------------------------------- |
+| URL         | `https://headless-company-cms-website.vercel.app/api/revalidations` |
+| Trigger on  | Create, Update, Delete                                              |
+| Projection  | `{ _type }`                                                         |
+| HTTP method | `POST`                                                              |
+| Secret      | the value of `SANITY_REVALIDATE_SECRET`                             |
 
 Requests without a valid signature are rejected with `401`.
 

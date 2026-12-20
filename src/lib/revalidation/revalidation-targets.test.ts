@@ -11,6 +11,7 @@ describe('getRevalidationTargets', () => {
       { path: '/blog' },
       { path: '/blog/[slug]', type: 'page' },
       { path: '/' },
+      { path: '/sitemap.xml' },
     ]);
   });
 
@@ -21,7 +22,13 @@ describe('getRevalidationTargets', () => {
   });
 
   it('refreshes pages that show team members, including post bylines', () => {
-    expect(pathsFor('teamMember')).toEqual(['/about', '/team/[id]', '/blog', '/blog/[slug]']);
+    expect(pathsFor('teamMember')).toEqual([
+      '/about',
+      '/team/[id]',
+      '/blog',
+      '/blog/[slug]',
+      '/sitemap.xml',
+    ]);
   });
 
   it('maps services, the about page and the home page', () => {

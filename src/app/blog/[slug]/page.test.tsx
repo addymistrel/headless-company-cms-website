@@ -12,6 +12,10 @@ vi.mock('@/lib/cms/blog-posts', () => ({
   getRecentBlogPostSlugs: (limit: number) => getRecentBlogPostSlugsMock(limit),
 }));
 
+vi.mock('@/lib/cms/site-settings', () => ({
+  getSiteSettings: async () => ({ companyName: 'Aditya Labs' }),
+}));
+
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND');
@@ -80,7 +84,13 @@ describe('BlogPostPage', () => {
     expect(metadata).toMatchObject({
       title: POST.title,
       description: POST.excerpt,
-      openGraph: { type: 'article', publishedTime: POST.publishedAt },
+      alternates: { canonical: '/blog/why-headless' },
+      openGraph: {
+        type: 'article',
+        url: '/blog/why-headless',
+        siteName: 'Aditya Labs',
+        publishedTime: POST.publishedAt,
+      },
     });
   });
 

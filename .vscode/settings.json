@@ -13,5 +13,8 @@
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
   "eslint.run": "onSave",
   "prettier.requireConfig": true,
-  "js/ts.tsdk.path": "node_modules/typescript/lib"
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "[jsonl]": {
+    "editor.defaultFormatter": "Elchedli.jsonl-formatter"
+  }
 }
